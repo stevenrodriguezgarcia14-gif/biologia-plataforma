@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cambiar contraseña · Biología V6</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--green:#2f8b4d;--red:#c45252;--bg:#f5faf6;--surface:#fff;--text:#183526;--muted:#667c70;--border:rgba(24,53,38,.12)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);
+  display:grid;place-items:center;min-height:100vh}
+.box{background:var(--surface);padding:2rem;border-radius:18px;
+  box-shadow:0 16px 42px rgba(0,0,0,.08);width:min(420px,95vw);
+  border:1px solid var(--border)}
+h1{font-size:1.2rem;margin-bottom:.4rem}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:1rem}
+input{width:100%;padding:.7rem;border-radius:10px;border:1px solid #ccc;
+  margin-bottom:.6rem;font-family:inherit;font-size:.95rem}
+input:focus{outline:2px solid var(--green);outline-offset:1px}
+button{width:100%;padding:.75rem;border-radius:10px;border:none;
+  background:var(--green);color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:.8rem;padding:.6rem;border-radius:8px;font-size:.88rem;display:none}
+.good{background:#dcfce7;color:#166534;display:block}
+.bad{background:#fee2e2;color:#991b1b;display:block}
+a{color:var(--green);text-decoration:none;display:block;margin-top:1rem;text-align:center;font-size:.88rem}
+a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🔐 Establecer nueva contraseña</h1>
+  <p class="sub">Escribe tu nueva contraseña dos veces. Mínimo 8 caracteres.</p>
+  <input type="password" id="p1" placeholder="Nueva contraseña" autocomplete="new-password">
+  <input type="password" id="p2" placeholder="Confirmar nueva contraseña" autocomplete="new-password">
+  <button id="btn">Guardar</button>
+  <div id="msg" class="msg"></div>
+  <a href="index.html.html">← Volver al inicio</a>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+
+// MISMOS VALORES QUE EN bioV6_fixed.html
+const SUPABASE_URL  = 'https://zewwnelwlujclhsjtkuo.supabase.co'
+const SUPABASE_ANON = 'sb_publishable_0b_ulClyxSXUXH-sHgNy-g_ExrYSjAd'
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
+  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+})
+
+const msg = document.getElementById('msg')
+function showMsg(kind, txt){ msg.className = 'msg ' + kind; msg.textContent = txt }
+
+const btn = document.getElementById('btn')
+btn.addEventListener('click', async () => {
+  const p1 = document.getElementById('p1').value
+  const p2 = document.getElementById('p2').value
+  if (p1.length < 8) return showMsg('bad','La contraseña debe tener al menos 8 caracteres.')
+  if (p1 !== p2)     return showMsg('bad','Las contraseñas no coinciden.')
+
+  btn.disabled = true
+  showMsg('good','🔄 Actualizando…')
+  const { error } = await sb.auth.updateUser({ password: p1 })
+  btn.disabled = false
+  if (error) return showMsg('bad','Error: ' + error.message)
+  showMsg('good','✅ Contraseña actualizada. Redirigiendo al inicio…')
+  setTimeout(() => { window.location.href = 'bioV6_fixed.html' }, 1800)
+})
+</script>
+</body>
+</html>
